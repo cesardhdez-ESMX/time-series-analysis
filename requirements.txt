@@ -1,0 +1,13 @@
+# Probado con Python 3.12 y estas versiones
+numpy==1.26.4
+pandas==2.3.3
+scipy==1.17.1
+matplotlib==3.11.2
+statsmodels==0.15.0
+scikit-learn==1.9.1
+pmdarima==2.1.1
+prophet==1.5.0
+tensorflow==2.21.0
+arch==9.0.0
+openpyxl==3.1.5
+ipykernel==7.4.0
