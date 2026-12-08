@@ -6,6 +6,7 @@ Uso:  from herramientas import *
 from __future__ import annotations
 
 from pathlib import Path
+import shutil
 import subprocess
 
 import numpy as np
@@ -13,6 +14,22 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 DATOS = Path(__file__).parent / 'datos'
+
+
+def _descargar(url: str, fichero: Path) -> None:
+    """Descarga url en fichero con curl (viene de serie en Windows 10/11, Mac y casi todo Linux) o, si no está, wget.
+
+    Escribe primero en un fichero temporal: si la descarga se corta, no queda un fichero a medias.
+    """
+    temporal = fichero.with_name(fichero.name + '.parcial')
+    if shutil.which('curl'):
+        orden = ['curl', '-sSfL', '-o', str(temporal), url]
+    elif shutil.which('wget'):
+        orden = ['wget', '-q', '-O', str(temporal), url]
+    else:
+        raise RuntimeError(f'Instala curl o wget, o descarga a mano {url} en {fichero}')
+    subprocess.run(orden, check=True)
+    temporal.replace(fichero)
 
 # ---------------------------------------------------------------------------
 # Datasets del curso
@@ -38,8 +55,7 @@ def cargar_dataset(nombre: str) -> pd.Series:
     DATOS.mkdir(exist_ok=True)
     fichero = DATOS / url.rsplit('/', 1)[-1]
     if not fichero.exists():
-        # mismo método que los notebooks del curso (wget)
-        subprocess.run(['wget', '-q', '-O', str(fichero), url], check=True)
+        _descargar(url, fichero)
     # dropna antes de convertir fechas: algunos CSV traen filas de pie de página que rompen el parseo
     df = pd.read_csv(fichero, index_col=col_fecha).dropna()
     df.index = pd.to_datetime(df.index)
@@ -61,7 +77,7 @@ def cargar_macro() -> pd.DataFrame:
     DATOS.mkdir(exist_ok=True)
     fichero = DATOS / 'us_macro_quarterly.xlsx'
     if not fichero.exists():
-        subprocess.run(['wget', '-q', '-O', str(fichero), url], check=True)
+        _descargar(url, fichero)
     import warnings
     with warnings.catch_warnings():
         warnings.simplefilter('ignore')   # openpyxl avisa de una extensión de Excel que no usa
@@ -272,7 +288,7 @@ def cargar_rossmann(tienda: int = 1) -> pd.DataFrame:
     DATOS.mkdir(exist_ok=True)
     fichero = DATOS / 'rossmann_train.csv'
     if not fichero.exists():
-        subprocess.run(['wget', '-q', '-O', str(fichero), url], check=True)
+        _descargar(url, fichero)
     cols = ['Store', 'Date', 'Sales', 'Open', 'Promo', 'StateHoliday', 'SchoolHoliday']
     df = pd.read_csv(fichero, usecols=cols, dtype={'StateHoliday': str}, parse_dates=['Date'])
     df = df[df['Store'] == tienda].set_index('Date').sort_index()

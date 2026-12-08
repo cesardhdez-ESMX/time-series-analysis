@@ -59,12 +59,22 @@ mejora_vs(comparar_walk_forward(serie, metodos, h=12, n_cortes=6), referencia='b
 
 ## Instalación
 
-Requisitos: Python 3.12 y `wget`. Los datos se descargan solos la primera vez.
+Requisitos: Python 3.12 (Windows, Linux o Mac). Los datos se descargan solos la primera vez.
+
+Linux / Mac:
 
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m ipykernel install --user --name time_series_analysis --display-name "Python (Time Series)"
+```
+
+Windows (PowerShell):
+
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m ipykernel install --user --name time_series_analysis --display-name "Python (Time Series)"
 ```
 
 Abre los notebooks con el kernel **Python (Time Series)**.
